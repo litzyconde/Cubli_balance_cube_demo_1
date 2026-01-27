@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control IoT - Sistema de Balance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> Control de Balance IoT</h1>
+            <p class="subtitle">Sistema de control para plataforma de balance con motores y sensor MPU6050</p>
+        </header>
+        
+        <main>
+            <div class="dashboard">
+                <!-- Motor 1 -->
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-cog"></i> Motor 1</h2>
+                    <div class="data-display">
+                        <div class="data-label">RPM</div>
+                        <div class="data-value" id="motor1-rpm">0<span class="data-unit">RPM</span></div>
+                    </div>
+                    <div class="data-display">
+                        <div class="data-label">PWM</div>
+                        <div class="data-value" id="motor1-pwm">0</div>
+                    </div>
+                </div>
+                
+                <!-- Motor 2 -->
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-cog"></i> Motor 2</h2>
+                    <div class="data-display">
+                        <div class="data-label">RPM</div>
+                        <div class="data-value" id="motor2-rpm">0<span class="data-unit">RPM</span></div>
+                    </div>
+                    <div class="data-display">
+                        <div class="data-label">PWM</div>
+                        <div class="data-value" id="motor2-pwm">0</div>
+                    </div>
+                </div>
+                
+                <!-- Ángulo X -->
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-angle-double-right"></i> Ángulo X</h2>
+                    <div class="data-display">
+                        <div class="data-label">Ángulo</div>
+                        <div class="data-value" id="angle-x">0.0<span class="data-unit">°</span></div>
+                    </div>
+                    <div class="data-display">
+                        <div class="data-label">Gyro</div>
+                        <div class="data-value" id="gyro-x">0.0<span class="data-unit">°/s</span></div>
+                    </div>
+                </div>
+                
+                <!-- Ángulo Y -->
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-angle-double-up"></i> Ángulo Y</h2>
+                    <div class="data-display">
+                        <div class="data-label">Ángulo</div>
+                        <div class="data-value" id="angle-y">0.0<span class="data-unit">°</span></div>
+                    </div>
+                    <div class="data-display">
+                        <div class="data-label">Gyro</div>
+                        <div class="data-value" id="gyro-y">0.0<span class="data-unit">°/s</span></div>
+                    </div>
+                </div>
+                
+                <!-- Estado Balance -->
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-balance-scale"></i> Estado Balance</h2>
+                    <div class="data-display">
+                        <div class="data-label">Estado</div>
+                        <div class="status-indicator status-inactive" id="balance-status">INACTIVO</div>
+                    </div>
+                    <div class="data-display">
+                        <div class="data-label">Modo</div>
+                        <div class="data-value" id="balance-mode">NONE</div>
+                    </div>
+                    <div class="data-display">
+                        <div class="data-label">Registro</div>
+                        <div class="data-value" id="log-count">0<span class="data-unit"> líneas</span></div>
+                    </div>
+                </div>
+                
+                <!-- Conexión -->
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-wifi"></i> Conexión</h2>
+                    <div class="data-display">
+                        <div class="data-label">Estado</div>
+                        <div class="connection-status">
+                            <div class="connection-dot disconnected" id="connection-dot"></div>
+                            <div class="status-indicator status-disconnected" id="connection-status">NO CONECTADO</div>
+                        </div>
+                    </div>
+                    <div class="data-display">
+                        <div class="data-label">Datos</div>
+                        <div class="data-value" id="data-points">0<span class="data-unit"> puntos</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de Ganancias -->
+            <div class="dashboard">
+                <div class="card gains-control">
+                    <h2 class="card-title"><i class="fas fa-sliders-h"></i> Ganancias</h2>
+                    <div class="gains-inputs">
+                        <div class="gain-param">
+                            <label for="k1-input">K1</label>
+                            <div class="input-group">
+                                <input type="number" id="k1-input" value="2.5" step="0.1">
+                            </div>
+                            <div class="current-value">Actual: <span id="k1-current">2.5</span></div>
+                        </div>
+                        
+                        <div class="gain-param">
+                            <label for="k2-input">K2</label>
+                            <div class="input-group">
+                                <input type="number" id="k2-input" value="0.5" step="0.05">
+                            </div>
+                            <div class="current-value">Actual: <span id="k2-current">0.5</span></div>
+                        </div>
+                        
+                        <div class="gain-param">
+                            <label for="k3-input">K3</label>
+                            <div class="input-group">
+                                <input type="number" id="k3-input" value="1.2" step="0.1">
+                            </div>
+                            <div class="current-value">Actual: <span id="k3-current">1.2</span></div>
+                        </div>
+                        
+                        <div class="gain-param">
+                            <label for="k4-input">K4</label>
+                            <div class="input-group">
+                                <input type="number" id="k4-input" value="0.8" step="0.05">
+                            </div>
+                            <div class="current-value">Actual: <span id="k4-current">0.8</span></div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-gains" id="update-gains-btn">
+                        <i class="fas fa-sync-alt"></i> Modificar Ganancias
+                    </button>
+                    
+                    <div class="gains-info">
+                        <p><i class="fas fa-info-circle"></i> Valores de ganancia para el control del sistema</p>
+                    </div>
+                </div>
+                
+                <!-- Velocidades de Motores -->
+                <div class="card chart-card">
+                    <h2 class="card-title"><i class="fas fa-tachometer-alt"></i> Velocidades de Motores</h2>
+                    <div class="chart-container">
+                        <canvas id="rpm-chart"></canvas>
+                    </div>
+                    <div class="chart-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Motor 1:</span>
+                            <span class="stat-value" id="chart-motor1-rpm">0 RPM</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Motor 2:</span>
+                            <span class="stat-value" id="chart-motor2-rpm">0 RPM</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PWM Aplicado -->
+                <div class="card chart-card">
+                    <h2 class="card-title"><i class="fas fa-sliders-h"></i> PWM Aplicado</h2>
+                    <div class="chart-container">
+                        <canvas id="pwm-chart"></canvas>
+                    </div>
+                    <div class="chart-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Motor 1:</span>
+                            <span class="stat-value" id="chart-motor1-pwm">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Motor 2:</span>
+                            <span class="stat-value" id="chart-motor2-pwm">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Segunda fila de gráficas -->
+            <div class="dashboard">
+                <!-- Posición MPU6050 -->
+                <div class="card chart-card">
+                    <h2 class="card-title"><i class="fas fa-compass"></i> Ángulo MPU6050</h2>
+                    <div class="axis-container">
+                        <div class="axis">
+                            <div class="axis-name">Eje X</div>
+                            <div class="axis-value" id="axis-x">0.0<span class="data-unit">°</span></div>
+                        </div>
+                        <div class="axis">
+                            <div class="axis-name">Eje Y</div>
+                            <div class="axis-value" id="axis-y">0.0<span class="data-unit">°</span></div>
+                        </div>
+                        <div class="axis">
+                            <div class="axis-name">Eje Z</div>
+                            <div class="axis-value" id="axis-z">0.0<span class="data-unit">°</span></div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="angle-chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Aceleración MPU6050 -->
+                <div class="card chart-card">
+                    <h2 class="card-title"><i class="fas fa-bolt"></i> Aceleración MPU6050</h2>
+                    <div class="axis-container">
+                        <div class="axis">
+                            <div class="axis-name">Eje X</div>
+                            <div class="axis-value" id="accel-x">0.0<span class="data-unit">g</span></div>
+                        </div>
+                        <div class="axis">
+                            <div class="axis-name">Eje Y</div>
+                            <div class="axis-value" id="accel-y">0.0<span class="data-unit">g</span></div>
+                        </div>
+                        <div class="axis">
+                            <div class="axis-name">Eje Z</div>
+                            <div class="axis-value" id="accel-z">0.0<span class="data-unit">g</span></div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="accel-chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Gyroscopio -->
+                <div class="card chart-card">
+                    <h2 class="card-title"><i class="fas fa-sync-alt"></i> Velocidad Angular</h2>
+                    <div class="axis-container">
+                        <div class="axis">
+                            <div class="axis-name">Eje X</div>
+                            <div class="axis-value" id="gyro-x-value">0.0<span class="data-unit">°/s</span></div>
+                        </div>
+                        <div class="axis">
+                            <div class="axis-name">Eje Y</div>
+                            <div class="axis-value" id="gyro-y-value">0.0<span class="data-unit">°/s</span></div>
+                        </div>
+                        <div class="axis">
+                            <div class="axis-name">Eje Z</div>
+                            <div class="axis-value" id="gyro-z-value">0.0<span class="data-unit">°/s</span></div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="gyro-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Registro de datos -->
+            <div class="dashboard">
+                <div class="card log-card">
+                    <h2 class="card-title"><i class="fas fa-file-alt"></i> Registro de Datos</h2>
+                    <div class="log-controls">
+                        <button class="btn btn-log" id="start-log-btn" disabled>
+                            <i class="fas fa-play-circle"></i> Iniciar Registro
+                        </button>
+                        <button class="btn btn-log-stop" id="stop-log-btn" disabled>
+                            <i class="fas fa-stop-circle"></i> Detener Registro
+                        </button>
+                        <button class="btn btn-download" id="download-log-btn" disabled>
+                            <i class="fas fa-download"></i> Descargar Log
+                        </button>
+                        <button class="btn btn-clear-log" id="clear-log-btn">
+                            <i class="fas fa-trash"></i> Limpiar Log
+                        </button>
+                    </div>
+                    
+                    <div class="log-info">
+                        <div class="log-stat">
+                            <span class="log-stat-label">Estado:</span>
+                            <span class="log-stat-value" id="log-status">INACTIVO</span>
+                        </div>
+                        <div class="log-stat">
+                            <span class="log-stat-label">Líneas:</span>
+                            <span class="log-stat-value" id="log-lines">0</span>
+                        </div>
+                        <div class="log-stat">
+                            <span class="log-stat-label">Tamaño:</span>
+                            <span class="log-stat-value" id="log-size">0 KB</span>
+                        </div>
+                    </div>
+                    
+                    <div class="log-preview">
+                        <div class="log-preview-title">Vista previa del log:</div>
+                        <div class="log-preview-content" id="log-preview">
+                            <div class="log-empty">No hay datos registrados</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Controles -->
+            <div class="controls">
+                <button class="btn btn-connect" id="connect-btn">
+                    <i class="fas fa-plug"></i> Conectar Dispositivo
+                </button>
+                <button class="btn btn-balance" id="balance-btn" disabled>
+                    <i class="fas fa-play"></i> Activar Balance
+                </button>
+                <button class="btn btn-clear" id="clear-charts-btn">
+                    <i class="fas fa-broom"></i> Limpiar Gráficas
+                </button>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Sistema de Control IoT - Proyecto de Balance | MPU6050 + Control de Motores</p>
+            <p>Datos simulados para demostración</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

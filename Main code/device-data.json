@@ -1,0 +1,36 @@
+{
+  "motor1": {
+    "rpm": 0,
+    "pwm": 0
+  },
+  "motor2": {
+    "rpm": 0,
+    "pwm": 0
+  },
+  "angleX": {
+    "angle": 0.0,
+    "gyro": 0.0
+  },
+  "angleY": {
+    "angle": 0.0,
+    "gyro": 0.0
+  },
+  "balance": {
+    "status": "INACTIVO",
+    "mode": "NONE"
+  },
+  "connection": {
+    "status": "NO CONECTADO",
+    "dataPoints": 0
+  },
+  "mpu6050": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "pid": {
+    "kp": 2.5,
+    "ki": 0.5,
+    "kd": 1.2
+  }
+}
